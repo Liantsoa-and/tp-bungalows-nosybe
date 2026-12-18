@@ -28,6 +28,7 @@ function page(array $extra = []): void
         'reservations' => $db->query('SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow ORDER BY r.arrivee, r.id')->fetchAll(),
         'jour' => jourDuFormulaire(),
         'saisie' => [],
+        'rechercheLibre' => [],
         'resultat' => null,
         'message' => null,
     ]);
