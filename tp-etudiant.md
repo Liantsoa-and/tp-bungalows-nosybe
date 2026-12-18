@@ -311,7 +311,14 @@ Vous livrez l'**adresse du dépôt public** du binôme. L'enseignant relève l'�
 4. un journal IA par personne, `journal/journal-ia-ETU<numéro>.md`, complété (déclaration, bilan personnel) ;
 5. `NOTES.md` complété : répartition, architecture, **au moins 5 cas limites** (exigence, cas, décision, comment vérifié), table de décision de l'annulation, réponses aux questions 1 à 7, un bogue instructif ;
 6. des captures d'écran de la page : un devis, un refus, une réservation, une annulation.
-
+## Devis
+![alt text](image.png)
+## Refus
+![alt text](image-1.png)
+## Une reservation
+![alt text](image-2.png)
+## Annulation
+![alt text](image-3.png) 
 ---
 
 # Annexe : points de vigilance
