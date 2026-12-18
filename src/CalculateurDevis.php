@@ -67,4 +67,21 @@ final class CalculateurDevis
     ): int {
         return intdiv($sousTotal * $pourcentage + 50, 100);
     }
+
+    /**
+     * La remise de fidélité (R9) ne s'applique pas si une nuit du séjour
+     * est de haute saison.
+     *
+     * @param list<string> $nuits
+     */
+    public static function fideliteApplicable(array $nuits): bool
+    {
+        foreach ($nuits as $nuit) {
+            if (Saison::coefficient($nuit) === Saison::HAUTE) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

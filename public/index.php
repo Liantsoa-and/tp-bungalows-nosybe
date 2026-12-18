@@ -5,6 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\CalculateurDevis;
+use Bungalows\Dates;
 use Bungalows\Model\Reservation;
 use Bungalows\Prix;
 use Bungalows\ValidateurDemande;
@@ -89,16 +91,43 @@ Flight::route('POST /devis', function (): void {
 
     $nombreNuits = count($detail);
     $sousTotal = array_sum(array_column($detail, 1));
-    $taxeSejour = Prix::taxeSejour($saisie['adultes'], $nombreNuits);
-    $total = $sousTotal + $taxeSejour;
 
-    $net = $sousTotal;
+    $remiseType = null;
+    $remisePourcentage = 0;
+    $remiseMontant = 0;
+    if ($erreurs === []) {
+        $nuits = Dates::nuits($saisie['arrivee'], $saisie['depart']);
+        $pourcentageLongueDuree = CalculateurDevis::pourcentageLongueDuree($nombreNuits);
+
+        $nombreSejours = Reservation::compterSejoursTermines($db, $saisie['email'], $jour);
+        $pourcentageFidelite = CalculateurDevis::fideliteApplicable($nuits)
+            ? CalculateurDevis::pourcentageFidelite($nombreSejours)
+            : 0;
+
+        $remise = CalculateurDevis::choisirRemise($pourcentageLongueDuree, $pourcentageFidelite);
+        $remisePourcentage = $remise['pourcentage'];
+        $remiseType = $remisePourcentage > 0 ? $remise['type'] : null;
+        $remiseMontant = CalculateurDevis::calculerMontantRemise($sousTotal, $remisePourcentage);
+    }
+
+    $net = $sousTotal - $remiseMontant;
+    $taxeSejour = Prix::taxeSejour($saisie['adultes'], $nombreNuits);
+    $total = $net + $taxeSejour;
     $accompte = Prix::acompte($net, $saisie['arrivee'], $jour);
+
     $lignes = [];
     if ($erreurs === []) {
+        $libelleRemise = 'aucune';
+        if ($remiseType !== null) {
+            $libelleRemise = ($remiseType === 'LONGUE_DUREE' ? 'longue durée' : 'fidélité')
+                . " {$remisePourcentage} % : " . number_format($remiseMontant, 0, ',', ' ') . ' Ar';
+        }
+
         $lignes = [
-            ['Nombre de nuits', $nombreNuits],
+            ['Nombre de nuits', (string) $nombreNuits],
             ['Sous-total', $sousTotal],
+            ['Remise', $libelleRemise],
+            ['Net', $net],
             ['Taxe de séjour (à payer sur place)', $taxeSejour],
             ['Total', $total],
             ['Acompte à verser en ligne', $accompte],
