@@ -18,10 +18,18 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 1 | 11h25 | Opencode / Big Pickle | Création du fichier AGENTS.md selon les conventions du TP | Gardée | Aucune | Relecture du fichier généré | `60eceb3` |
-| 2 | 12h03–12h19 | Copilot SDK en VS Code (modèle non précisé) | Implémenter R1 puis compléter les journaux et les notes | Gardée, avec ajustement des messages | Validation R1 et documentation concise | `php -l` et cinq cas ciblés réussis | `e5f831f` |
-| 3 | 13h30–13h45 | Opencode / Big Pickle | Vérifier/tester R3 (capacité) et compléter journaux/NOTES | Gardée (tests/vérification) | Complétion manuelle des entrées de journal/notes | Tests `curl` R3 (Ylang 2/1, Vanille 2/4, 2/5, bornes) + non-régression R1 | `da12256` |
-| 4 | 14h00–14h20 | Claude Code (Sonnet 5) | Implémenter R4 (au moins un adulte, séjour ≤ 30 nuits) et vérifier par `curl` | Gardée | Relecture du code, choix de `Dates::nuits()` plutôt qu'un recalcul manuel | `php -l`, serveur de dev lancé, tests `curl` (0 adulte refus, 31 nuits refus, 29 nuits accepté) + non-régression R1/R3 | `0723bd1` |
+| 1 | 11h20–11h28 | Opencode / Big Pickle | Créer `AGENTS.md` selon les conventions du TP | Gardée | Aucune | Relecture | `60eceb3` |
+| 2 | 12h15–12h30 | Copilot SDK (VS Code) | Implémenter R1 | Gardée, messages ajustés | Documentation concise | `php -l` + 5 cas ciblés | `e5f831f` |
+| 3 | 13h12–13h27 | Opencode / Big Pickle | Vérifier R3 (capacité) | Gardée | Complétion journal/NOTES | `curl` R3 (Ylang, Vanille, bornes) | `da12256` |
+| 4 | 13h27 | Claude Code (Sonnet 5) | Implémenter R4 (adulte, durée max) | Gardée | `Dates::nuits()` plutôt qu'un recalcul manuel | `curl` (0 adulte, 31/29 nuits) | `0723bd1` |
+| 5 | 13h35–13h44 | Claude Code (Sonnet 5) | Brancher R2 (déjà écrit par B) dans `/devis`, pas encore appelé | Gardée | Appel `estDisponible()`, flag `reservable` | `curl` sur les 13 cas niveau 1 du sujet | `c7bd8e3` |
+| 6 | 13h50–14h09 | Claude Code (Sonnet 5) | Implémenter `Saison::coefficient()` (R5) | Gardée | Classe `Saison`, coefficients 100/120/150 | 17 cas unitaires | `1ce1552`, `e23475d` |
+| 7 | 14h10–14h17 | OpenAI Codex (GPT-6) | Relier R5 au devis affiché (avec R6) | Gardée, intégrée à `Prix` | Calcul du prix par nuit, arrondi entier | Exemples du sujet (180k/216k/324k Ar) | `59f27c2` |
+| 8 | 14h18–14h30 | OpenAI Codex (GPT-6) | Simplifier `/devis` (skill `code-simplification`) | Gardée | Extraction de `Prix::detail()` | `php -l` + `git diff --check` | `00f5d77` |
+| 9 | 14h20–14h30 | OpenAI Codex (GPT-6) | Implémenter R7 (séjour minimal) | Gardée | `verifierSejourMinimal()`, refus cumulable avec R2 | Cas Noël, haute saison | `00f5d77` |
+| 10 | 14h40–14h51 | Claude Code (Sonnet 5) | Vérifier R5-R7 déjà commités ; bug trouvé : dimanche majoré à tort (R6) | Gardée après vérification | `format('N')` : `=== 5 \|\| === 6` au lieu de `>= 5` | Jeu F du sujet : 3 800 000 → 3 700 000 Ar | `f019b8e` |
+| 11 | 14h52–15h11 | Claude Code (Sonnet 5) | Brancher R8-R10/R9 (déjà écrits par B) dans `/devis`, pas encore appelés | Gardée | Ajout de `fideliteApplicable()` (exception haute saison R9) | 9 cas du sujet (A-H, G), dont C et E | `5588dbe` |
+| 12 | 15h12–15h23 | Claude Code (Sonnet 5) | Compter les nuits avec `Dates::ecartJours()` plutôt que `count()` ; bug trouvé : crash 500 sur date invalide | Gardée | Garde `$erreurs === []` ajoutée autour de `Prix::acompte()` | `curl` avec date invalide : 500 → refus propre | `aa16cec` |
 
 ## Bilan personnel (trois à cinq lignes)
 

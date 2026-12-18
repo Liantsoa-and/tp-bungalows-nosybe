@@ -5,7 +5,10 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\CalculateurDevis;
+use Bungalows\Dates;
 use Bungalows\Model\Reservation;
+use Bungalows\Prix;
 use Bungalows\ValidateurDemande;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -63,7 +66,7 @@ Flight::route('POST /devis', function (): void {
     $jour = jourDuFormulaire();
 
     $db = Base::ouvrir();
-    $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = ?');
+    $requete = $db->prepare('SELECT capacite, prix_base FROM bungalow WHERE id = ?');
     $requete->execute([$saisie['id_bungalow']]);
     $bungalow = $requete->fetch();
 
@@ -71,9 +74,69 @@ Flight::route('POST /devis', function (): void {
         $erreurs = ['Numéro de bungalow inexistant.'];
     } else {
         $erreurs = ValidateurDemande::verifier($saisie, $jour, (int) $bungalow['capacite']);
-        if ($erreurs === [] && !Reservation::estDisponible($db, $saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
+    }
+
+    if ($erreurs === []) {
+        if (!Reservation::estDisponible($db, $saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
             $erreurs[] = 'Bungalow occupé sur cette période.';
         }
+
+        array_push($erreurs, ...ValidateurDemande::verifierSejourMinimal($saisie['arrivee'], $saisie['depart']));
+    }
+
+    $detail = [];
+    $nombreNuits = 0;
+    if ($erreurs === []) {
+        $detail = Prix::detail($saisie['arrivee'], $saisie['depart'], (int) $bungalow['prix_base']);
+        $nombreNuits = Dates::ecartJours($saisie['arrivee'], $saisie['depart']);
+    }
+
+    $sousTotal = array_sum(array_column($detail, 1));
+
+    $remiseType = null;
+    $remisePourcentage = 0;
+    $remiseMontant = 0;
+    if ($erreurs === []) {
+        $nuits = Dates::nuits($saisie['arrivee'], $saisie['depart']);
+        $pourcentageLongueDuree = CalculateurDevis::pourcentageLongueDuree($nombreNuits);
+
+        $nombreSejours = Reservation::compterSejoursTermines($db, $saisie['email'], $jour);
+        $pourcentageFidelite = CalculateurDevis::fideliteApplicable($nuits)
+            ? CalculateurDevis::pourcentageFidelite($nombreSejours)
+            : 0;
+
+        $remise = CalculateurDevis::choisirRemise($pourcentageLongueDuree, $pourcentageFidelite);
+        $remisePourcentage = $remise['pourcentage'];
+        $remiseType = $remisePourcentage > 0 ? $remise['type'] : null;
+        $remiseMontant = CalculateurDevis::calculerMontantRemise($sousTotal, $remisePourcentage);
+    }
+
+    $net = $sousTotal - $remiseMontant;
+    $taxeSejour = Prix::taxeSejour($saisie['adultes'], $nombreNuits);
+    $total = $net + $taxeSejour;
+
+    $accompte = 0;
+    if ($erreurs === []) {
+        $accompte = Prix::acompte($net, $saisie['arrivee'], $jour);
+    }
+
+    $lignes = [];
+    if ($erreurs === []) {
+        $libelleRemise = 'aucune';
+        if ($remiseType !== null) {
+            $libelleRemise = ($remiseType === 'LONGUE_DUREE' ? 'longue durée' : 'fidélité')
+                . " {$remisePourcentage} % : " . number_format($remiseMontant, 0, ',', ' ') . ' Ar';
+        }
+
+        $lignes = [
+            ['Nombre de nuits', (string) $nombreNuits],
+            ['Sous-total', $sousTotal],
+            ['Remise', $libelleRemise],
+            ['Net', $net],
+            ['Taxe de séjour (à payer sur place)', $taxeSejour],
+            ['Total', $total],
+            ['Acompte à verser en ligne', $accompte],
+        ];
     }
 
     page([
@@ -81,8 +144,8 @@ Flight::route('POST /devis', function (): void {
         'jour' => $jour,
         'resultat' => [
             'erreurs' => $erreurs,
-            'lignes' => [],
-            'detail' => [],
+            'lignes' => $lignes,
+            'detail' => $detail,
             'reservable' => $erreurs === [],
         ],
         'message' => $erreurs === []

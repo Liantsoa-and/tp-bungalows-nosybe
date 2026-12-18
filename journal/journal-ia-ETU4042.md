@@ -18,18 +18,19 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | 18/12/2026 | ChatGPT, GPT-6 | Implémentation de la remise longue durée (R8) et de ses seuils de remise | Gardée | Création de `CalculateurDevis.php` et ajout de 4 tests dans `test.php` | 4/4 tests réussis | `31a98ec` |
+| 2 | 18/12/2026 | ChatGPT, GPT-6 | Implémentation de la remise fidélité (R9) et du comptage des séjours terminés par email | Modifiée | Ajout de `pourcentageFidelite()` et `compterSejoursTermines()` ; correction des résultats attendus selon les données SQLite | 6/6 tests de pourcentage réussis ; comptage réel à confirmer après correction | `31a98ec` |
+| 3 | 14:21 | ChatGPT, GPT-6 | Implémentation du choix entre remise longue durée et fidélité, sans cumul, avec arrondi du montant (R10) | Gardée | Ajout de `choisirRemise()` et `calculerMontantRemise()` dans `CalculateurDevis.php`, avec tests dans `test.php` | 5/5 tests de choix et 4/4 tests d'arrondi réussis | `46b7ff0` |
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. **Un cas où l'IA s'est trompée, et comment vous l'avez repéré :** L'IA avait proposé des résultats attendus incorrects pour le comptage des séjours terminés. Je l'ai repéré en comparant les résultats avec les réservations réellement présentes dans la base SQLite.
+
+2. **Une chose comprise grâce à elle :** J'ai compris comment compter les séjours terminés avec une requête SQL utilisant `COUNT(*)`, `LOWER()` et `TRIM()` pour identifier correctement un client par son email.
+
+3. **Une règle (R1 à R15) que je sais maintenant expliquer sans elle :** R8 : une réservation de 7 nuits bénéficie d'une remise de 10 %, et une réservation de 14 nuits ou plus bénéficie d'une remise de 15 %.
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Je peux expliquer l'ensemble du code livré.

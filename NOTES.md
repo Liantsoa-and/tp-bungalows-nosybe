@@ -8,29 +8,38 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
-| 2 | Saisons, week-end, séjour minimal (R5 à R7)| Remises, taxe, acompte (R8 à R12) |
+| 2 | Saisons, week-end, séjour minimal, taxe de séjour, acompte (R5 à R7, R11, R12) | Remises (R8 à R10) |
 | 3 | | |
 
 ## Architecture choisie
 
-- `src/Dates.php` : utilitaires dates (lecture/validation `AAAA-MM-JJ`, écart, nuits) — réutilisé.
-- `src/ValidateurDemande.php` : contrôles de la demande (R1 dates réelles/cohérentes, R3 capacité, R4 durée max 30 nuits et au moins un adulte) ; reçoit la date du jour en paramètre.
-- `public/index.php` : routes minces ; `POST /devis` lit la demande, charge le bungalow (capacité), appelle le validateur, puis rend la page.
+- `src/Dates.php` : utilitaires dates (`lire`, `ecartJours`, `ajouter`, `nuits`), réutilisé partout.
+- `src/ValidateurDemande.php` : R1 (dates), R3 (capacité), R4 (durée max 30 nuits, ≥ 1 adulte) ; `verifierSejourMinimal()` applique R7 après le niveau 1.
+- `src/Saison.php` (R5) : `coefficient(nuit)` → 100/120/150, comparaison en chaîne `MM-DD` (gère le passage d'année 15 déc → 5 jan).
+- `src/Prix.php` (R6/R11/R12) : `nuit()` applique saison + majoration vendredi/samedi, arrondi entier ; `detail()` boucle sur les nuits ; `taxeSejour()` = `2000 × adultes × min(nuits, 7)` ; `acompte(net, arrivee, jour)` prend le **net en paramètre** (testable indépendamment de R8-R10) : net entier si arrivée < 7 j, sinon 30 % arrondi au millier supérieur.
+- `src/CalculateurDevis.php` (R8-R10) : `pourcentageLongueDuree()` (0/10/15 %), `pourcentageFidelite()` (0/5/8 %), `fideliteApplicable(nuits)` (R9 : remise à 0 si une nuit est en haute saison), `choisirRemise()` (pas de cumul, la plus forte gagne, longue durée prioritaire à égalité), `calculerMontantRemise()`.
+- `src/Model/Reservation.php` / `Fermeture.php` (R2/R9) : disponibilité (chevauchement) et `compterSejoursTermines(email, jour)` (réservations `CONFIRMEE` terminées, courriel comparé en minuscules).
+- `public/index.php` : `POST /devis` enchaîne R1/R3/R4 → R2/R7 → `detail()` → remise (R8-R10) → `net = sous_total - remise` → taxe (R11) → `total` → `acompte` sur le net (R12), puis transmet tout à la vue.
 - `src/Base.php` : connexion SQLite (`ouvrir()` / `enMemoire()` pour tests).
 
 ## Cas limites repérés (au moins 5)
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | R1 | `2027-02-30` (date inexistante) | Refus « Date invalide » et **aucun autre** refus affiché | `curl` POST `/devis` (jour simulé 2026-12-18) |
-| 2 | R1 | Arrivée = jour simulé (`2026-12-18 -> 2026-12-20`) | Accepté (arriver le jour même est permis) | `curl` POST `/devis` |
-| 3 | R1 | Départ = arrivée (`2027-02-10 -> 2027-02-10`) | Refus (départ strictement après l'arrivée, 0 nuit) | `curl` POST `/devis` |
-| 4 | R3 | Vanille (cap. 4), 2 adultes + 4 enfants | Accepté : 2 + 4/2 = 4 places (pile la capacité) | `curl` POST `/devis` |
-| 5 | R3 | Date invalide + capacité dépassée (Ylang, 2 ad. + 5 enf., 30/02) | Seul refus « Date invalide » (pas de cumul avec capacité) | `curl` POST `/devis` |
-| 6 | R3 | 1 adulte + 1 enfant = 2 places (arrondi au supérieur) | `intdiv(enfants+1,2)` en entiers (pas de float) | Cas Ylang 1 ad./3 enf. refusé, 1 ad./2 enf. accepté |
-| 7 | R4 | 0 adulte, 1 enfant | Refus « Il faut au moins un adulte » | `curl` POST `/devis` |
-| 8 | R4 | Séjour de 31 nuits (10 février → 13 mars 2027) | Refus « Séjour trop long : 31 nuits... » | `curl` POST `/devis` |
-| 9 | R4 | Séjour de 30 nuits pile | Accepté (30 nuits autorisées « au plus ») | `curl` POST `/devis` |
+| 1 | R1 | Date inexistante (`2027-02-30`) | Seul refus « Date invalide », aucun cumul | `curl` POST `/devis` |
+| 2 | R1 | Départ = arrivée | Refusé (0 nuit) ; arrivée = jour simulé acceptée | `curl` POST `/devis` |
+| 3 | R3 | 2 adultes + 4 enfants, capacité 4 | Accepté : `2 + intdiv(4+1,2) = 4`, pile la capacité | `curl` POST `/devis` |
+| 4 | R4 | 0 adulte / 31 nuits / 30 nuits pile | Refus / refus / accepté (30 nuits autorisées « au plus ») | `curl` POST `/devis` |
+| 5 | R5 | Nuits du 14-15/12 et 05-06/01 (bornes de la haute saison à cheval sur l'année) | 14/12 et 06/01 → basse ; 15/12 et 05/01 → haute | Script PHP sur `Saison::coefficient()` |
+| 6 | R6 | Vanille, jeu. 04/02, ven. 05/02, ven. 16/07/2027 | 180 000 / 216 000 / 324 000 Ar (coefficients multipliés) | Script PHP sur `Prix::nuit()` |
+| 7 | R6 | Dimanche (Baobab, séjour de 14 nuits) | Dimanche = jour normal, seuls vendredi/samedi majorés — bug `>= 5` corrigé en `=== 5 \|\| === 6` | Jeu F du sujet (3 800 000 → 3 700 000 Ar) |
+| 8 | R7 | 24→27/12 (Noël), 14→16/07 (haute saison), 20→23/12 | Refusé, refusé, accepté (5 / 3 / 1 nuit minimum selon la période) | `verifierSejourMinimal()` |
+| 9 | R11 | Baobab, 14 nuits, 2 adultes | Taxe plafonnée à 28 000 Ar (7 nuits max), pas 14 | Jeu F du sujet |
+| 10 | R12 | Baobab, arrivée dans 3 jours (jeu G) | Acompte = net entier (2 600 000 Ar), pas 30 % | `curl` POST `/devis` |
+| 11 | R12 | Net 1 350 000 Ar, déjà multiple de 1 000 (jeu E) | Acompte = 405 000 Ar, sans millier ajouté en trop | Script PHP sur `Prix::acompte()` |
+| 12 | R10 | Client fidèle (8 %) sur un séjour de 7 nuits (jeu C) | Remise longue durée (10 %) retenue, pas cumulée avec la fidélité | `curl` POST `/devis` |
+| 13 | R9 | Client fidèle en haute saison (jeu E) | Fidélité **non applicable** (0 %, pas juste écartée) : aucune remise | `curl` POST `/devis` |
+| 14 | — | Date invalide + `Prix::acompte()` appelé hors garde | Provoquait une erreur 500 au lieu d'un refus propre | Corrigé en protégeant l'appel par `$erreurs === []` |
 
 ## Table de décision de l'annulation
 
@@ -47,6 +56,8 @@
 
 1. Chevauchement de deux séjours `[arrivee, depart)` (nuit = date du soir, départ exclu) : `arrivee1 < depart2 AND arrivee2 < depart1`. Elle couvre les 4 cas (arrivée = départ d'un autre => non, car `14 < 14` est faux).
 2. Une arrivée le jour d'un départ est acceptée car le départ libère le bungalow ce jour-là (le départ n'est pas une nuit). Exemple réel : un client quitte sa chambre le 14 au matin, le suivant peut arriver le 14 au soir.
+3. **Non cumulable (R10, exemple C)** : les deux remises existent (fidélité 8 %, longue durée 10 %), on garde seulement la plus forte. **Non applicable (R9, exemple E)** : la fidélité est mise à 0 % d'office car une nuit est en haute saison, elle n'entre même pas en comparaison.
+4. Dans l'exemple F (14 nuits), R11 plafonne la taxe à 7 nuits : `2000 × 2 × min(14, 7) = 28 000 Ar`, pas `× 14`.
 
 ## Bogue le plus instructif
 

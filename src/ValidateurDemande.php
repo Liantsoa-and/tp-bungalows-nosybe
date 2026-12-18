@@ -56,4 +56,34 @@ final class ValidateurDemande
 
         return $erreursDates;
     }
+
+    /** Contrôle la durée minimale selon les nuits incluses dans le séjour (R7). */
+    public static function verifierSejourMinimal(string $arrivee, string $depart): array
+    {
+        $nuits = Dates::nuits($arrivee, $depart);
+        $minimum = 1;
+        $contientHauteSaison = false;
+
+        foreach ($nuits as $nuit) {
+            $moisJour = substr($nuit, 5, 5);
+            if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+                $minimum = 5;
+                break;
+            }
+
+            if (Saison::coefficient($nuit) === Saison::HAUTE) {
+                $contientHauteSaison = true;
+            }
+        }
+
+        if ($minimum !== 5 && $contientHauteSaison) {
+            $minimum = 3;
+        }
+
+        if (count($nuits) < $minimum) {
+            return ["Séjour trop court : {$minimum} nuit(s) minimum requise(s) pour cette période."];
+        }
+
+        return [];
+    }
 }
