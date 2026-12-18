@@ -22,6 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 14:21 | 2 | Implémentation de la remise longue durée (R8) | `d0e8b3d` | 6 nuits : 0 % ; 7 nuits : 10 % ; 13 nuits : 10 % ; 14 nuits : 15 % | 4/4 tests réussis dans `test.php` |
 | 3 | 18/12/2026 | 2 | Implémentation de la remise fidélité (R9) et du comptage des séjours terminés par email | `31a98ec` | 0 séjour : 0 % ; 2 séjours : 5 % ; 5 séjours : 8 % ; comptage par email avec espaces et majuscules | 6/6 tests de pourcentage réussis ; 3 tests de comptage à vérifier après correction |
 | 4 | 18/12/2026 | 2 | Implémentation du choix de remise et de son arrondi (R10) | `46b7ff0` | Comparaison des remises : 5 cas ; arrondi : 4 cas | 9/9 tests réussis dans `test.php` |  |
+| 15 | 18/12/2026 – 15:57 | Niveau 3 | Implémentation de la réservation sécurisée avec transaction SQLite `BEGIN IMMEDIATE`, vérification de disponibilité, recalcul du devis et insertion atomique. | À renseigner | Oui : réservation enregistrée et deuxième réservation sur la même période refusée. | Test de concurrence `concurrence.php` encore à réaliser. |
 ## Relectures croisées
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
