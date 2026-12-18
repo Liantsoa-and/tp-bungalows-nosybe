@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
-| 2 | Saisons, week-end, séjour minimal (R5 à R7)| Remises, taxe, acompte (R8 à R12) |
+| 2 | Saisons, week-end, séjour minimal, taxe de séjour, acompte (R5 à R7, R11, R12) | Remises (R8 à R10) |
 | 3 | | |
 
 ## Architecture choisie
@@ -16,7 +16,7 @@
 - `src/Dates.php` : utilitaires dates (lecture/validation `AAAA-MM-JJ`, écart, nuits) — réutilisé.
 - `src/ValidateurDemande.php` : contrôles de la demande (R1 dates réelles/cohérentes, R3 capacité, R4 durée max 30 nuits et au moins un adulte) ; `verifierSejourMinimal()` applique R7 après validation du niveau 1.
 - `src/Saison.php` (R5) : `Saison::coefficient(string $nuit): int` retourne 100/120/150 selon la date de la nuit. Comparaison sur `mois-jour` (chaîne `MM-DD`, extraite par `substr`) pour gérer la plage haute saison qui enjambe le changement d'année (15 déc → 5 jan).
-- `src/Prix.php` (R5/R6/R11) : `Prix::nuit()` combine le coefficient saisonnier et la majoration de vendredi/samedi ; `Prix::detail()` calcule le montant de chaque nuit avec un arrondi entier, à 0,5 vers le haut. `Prix::taxeSejour(adultes, nombreNuits)` calcule la taxe de séjour (R11), indépendante des remises (R8-R10) : elle n'a besoin que du nombre d'adultes et de nuits, donc codable et testable avant que B ait fini R8-R10.
+- `src/Prix.php` (R5/R6/R11/R12) : `Prix::nuit()` combine le coefficient saisonnier et la majoration de vendredi/samedi ; `Prix::detail()` calcule le montant de chaque nuit avec un arrondi entier, à 0,5 vers le haut. `Prix::taxeSejour(adultes, nombreNuits)` calcule la taxe de séjour (R11), indépendante des remises (R8-R10) : elle n'a besoin que du nombre d'adultes et de nuits, donc codable et testable avant que B ait fini R8-R10. `Prix::acompte(net, arrivee, jour)` (R12) prend le **net en paramètre** (même logique : testable sans attendre R8-R10) ; retourne le net entier si l'arrivée est à moins de 7 jours, sinon 30 % du net arrondi au millier supérieur, plafonné au net.
 - `src/Model/Reservation.php` / `src/Model/Fermeture.php` (R2) : disponibilité (chevauchement de réservations confirmées et des fermetures), branchés dans `POST /devis` après la validation R1/R3/R4.
 - `public/index.php` : routes minces ; `POST /devis` lit la demande, charge capacité et prix de base, applique les validations R1/R3/R4, puis contrôle disponibilité (R2) et séjour minimal (R7). Si aucun refus, il demande le détail des prix à `Prix::detail()` et le transmet à la vue.
 - `src/Base.php` : connexion SQLite (`ouvrir()` / `enMemoire()` pour tests).
@@ -42,6 +42,8 @@
 | 15 | R7 | Séjour 31/12/2027→02/01/2028 (2 nuits) et 15→18/07/2027 (3 nuits) | Premier refusé (période Noël/Nouvel An), second accepté (minimum 3 nuits en haute saison) | Appel PHP à `verifierSejourMinimal()` |
 | 16 | R11 | Baobab, 1er→15 mars 2027, 2 adultes, 14 nuits | Taxe plafonnée à 28 000 Ar (2 000 × 2 adultes × 7 nuits, pas 14) | `curl` POST `/devis`, comparé au jeu d'essai F du sujet |
 | 17 | R6 | Nuit du dimanche (ex. 7 et 14 mars 2027, dans un séjour Baobab de 14 nuits) | Le dimanche est un jour normal (100 %), **pas** un jour de week-end majoré — seuls vendredi et samedi le sont | Script PHP comparant le sous-total au jeu d'essai F (3 700 000 Ar attendu) ; a révélé un bug (`>= 5` incluait le dimanche), corrigé en `=== 5 \|\| === 6` |
+| 18 | R12 | Baobab, 1er→11 mars 2027, date du jour 2027-02-26 (arrivée dans 3 jours) | Acompte = net entier (2 600 000 Ar), pas 30 % | `curl` POST `/devis`, comparé au jeu d'essai G du sujet |
+| 19 | R12 | Net 1 350 000 Ar (exemple E) : 30 % = 405 000 Ar pile, déjà multiple de 1 000 | Acompte = 405 000 Ar (pas de millier ajouté inutilement) | Script PHP sur `Prix::acompte()` |
 
 ## Table de décision de l'annulation
 
