@@ -85,11 +85,12 @@ Flight::route('POST /devis', function (): void {
     }
 
     $detail = [];
+    $nombreNuits = 0;
     if ($erreurs === []) {
         $detail = Prix::detail($saisie['arrivee'], $saisie['depart'], (int) $bungalow['prix_base']);
+        $nombreNuits = Dates::ecartJours($saisie['arrivee'], $saisie['depart']);
     }
 
-    $nombreNuits = count($detail);
     $sousTotal = array_sum(array_column($detail, 1));
 
     $remiseType = null;
@@ -113,7 +114,11 @@ Flight::route('POST /devis', function (): void {
     $net = $sousTotal - $remiseMontant;
     $taxeSejour = Prix::taxeSejour($saisie['adultes'], $nombreNuits);
     $total = $net + $taxeSejour;
-    $accompte = Prix::acompte($net, $saisie['arrivee'], $jour);
+
+    $accompte = 0;
+    if ($erreurs === []) {
+        $accompte = Prix::acompte($net, $saisie['arrivee'], $jour);
+    }
 
     $lignes = [];
     if ($erreurs === []) {
