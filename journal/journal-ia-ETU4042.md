@@ -20,6 +20,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 |---|---|---|---|---|---|---|---|
 | 1 | 18/12/2026 | ChatGPT, GPT-6 | Implémentation de la remise longue durée (R8) et de ses seuils de remise | Gardée | Création de `CalculateurDevis.php` et ajout de 4 tests dans `test.php` | 4/4 tests réussis | `31a98ec` |
 | 2 | 18/12/2026 | ChatGPT, GPT-6 | Implémentation de la remise fidélité (R9) et du comptage des séjours terminés par email | Modifiée | Ajout de `pourcentageFidelite()` et `compterSejoursTermines()` ; correction des résultats attendus selon les données SQLite | 6/6 tests de pourcentage réussis ; comptage réel à confirmer après correction | `31a98ec` |
+| 3 | 14:21 | ChatGPT, GPT-6 | Implémentation du choix entre remise longue durée et fidélité, sans cumul, avec arrondi du montant (R10) | Gardée | Ajout de `choisirRemise()` et `calculerMontantRemise()` dans `CalculateurDevis.php`, avec tests dans `test.php` | 5/5 tests de choix et 4/4 tests d'arrondi réussis | À renseigner |
 
 ## Bilan personnel (trois à cinq lignes)
 
