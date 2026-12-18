@@ -27,4 +27,23 @@ final class ValidateurDemande
 
         return $erreurs;
     }
+
+    /** @return list<string> */
+    public static function verifier(array $demande, string $jour, int $capacite): array
+    {
+        $erreursDates = self::verifierDates($demande, $jour);
+        $arriveeValide = Dates::lire((string) ($demande['arrivee'] ?? '')) !== null;
+        $departValide = Dates::lire((string) ($demande['depart'] ?? '')) !== null;
+        if (!$arriveeValide || !$departValide) {
+            return $erreursDates;
+        }
+
+        $adultes = (int) ($demande['adultes'] ?? 0);
+        $enfants = (int) ($demande['enfants'] ?? 0);
+        $places = $adultes + intdiv(max(0, $enfants) + 1, 2);
+        if ($places > $capacite) {
+            $erreursDates[] = "Capacité dépassée : {$places} place(s) demandée(s) pour une capacité de {$capacite}.";
+        }
+        return $erreursDates;
+    }
 }
