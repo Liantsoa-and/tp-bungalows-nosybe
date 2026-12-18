@@ -143,9 +143,7 @@ echo "BILAN R9 : {$reussisR9} / " . count($testsR9) . " tests reussis\n";
 echo "\n============================================\n";
 echo "       TEST COMPTAGE SEJOURS TERMINES R9\n";
 echo "============================================\n";
-echo "\n============================================\n";
-echo "       TEST COMPTAGE SEJOURS TERMINES R9\n";
-echo "============================================\n";
+
 
 $testsComptageR9 = [
     [
