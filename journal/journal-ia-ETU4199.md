@@ -19,7 +19,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 1 | 11h25 | Opencode / Big Pickle | Creations du fichiers AGENTS.md | Gardée | aucune | relecture | `60eceb3` |
-| 2 | 12h03–12h19 | Copilot SDK en VS Code (modèle non précisé) | Implémenter R1 puis compléter les journaux et les notes | Gardée, avec ajustement des messages | Validation R1 et documentation concise | `php -l` et cinq cas ciblés réussis | |
+| 2 | 12h03–12h19 | Copilot SDK en VS Code (modèle non précisé) | Implémenter R1 puis compléter les journaux et les notes | Gardée, avec ajustement des messages | Validation R1 et documentation concise | `php -l` et cinq cas ciblés réussis | ` e5f831f` |
 | 3 | | | | | | | |
 
 ## Bilan personnel (trois à cinq lignes)

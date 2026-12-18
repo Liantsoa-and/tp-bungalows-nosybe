@@ -17,7 +17,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 1 | 18/12/2026 12h03 | 1 | Validation des dates (R1) | | Date invalide, arrivée passée, arrivée le jour même, départ égal à l'arrivée | `php -l` et cinq cas ciblés réussis |
+| 1 | 18/12/2026 12h30 | 1 | Validation des dates (R1) | ` e5f831f` | Date invalide, arrivée passée, arrivée le jour même, départ égal à l'arrivée | `php -l` et cinq cas ciblés réussis |
 | 2 | | | | | | |
 | 3 | | | | | | |
 
