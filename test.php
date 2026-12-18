@@ -109,3 +109,81 @@ foreach ($testsR8 as $index => $test) {
 }
 
 echo "BILAN R8 : {$reussisR8} / " . count($testsR8) . " tests reussis\n";
+echo "\n============================================\n";
+echo "          TEST REMISE FIDELITE R9\n";
+echo "============================================\n";
+
+$testsR9 = [
+    ['sejours' => 0, 'attendu' => 0],
+    ['sejours' => 1, 'attendu' => 0],
+    ['sejours' => 2, 'attendu' => 5],
+    ['sejours' => 4, 'attendu' => 5],
+    ['sejours' => 5, 'attendu' => 8],
+    ['sejours' => 6, 'attendu' => 8],
+];
+
+$reussisR9 = 0;
+
+foreach ($testsR9 as $index => $test) {
+    $resultat = CalculateurDevis::pourcentageFidelite($test['sejours']);
+
+    $ok = $resultat === $test['attendu'];
+
+    echo "TEST " . ($index + 1) . " : {$test['sejours']} séjours\n";
+    echo "Attendu : {$test['attendu']} % | Obtenu : {$resultat} %\n";
+    echo "Statut  : " . ($ok ? "OK" : "ECHEC") . "\n\n";
+
+    if ($ok) {
+        $reussisR9++;
+    }
+}
+
+echo "BILAN R9 : {$reussisR9} / " . count($testsR9) . " tests reussis\n";
+
+echo "\n============================================\n";
+echo "       TEST COMPTAGE SEJOURS TERMINES R9\n";
+echo "============================================\n";
+echo "\n============================================\n";
+echo "       TEST COMPTAGE SEJOURS TERMINES R9\n";
+echo "============================================\n";
+
+$testsComptageR9 = [
+    [
+        'email' => ' rakoto@exemple.mg ',
+        'jour' => '2027-01-14',
+        'attendu' => 3,
+    ],
+    [
+        'email' => 'RAKOTO@EXEMPLE.MG',
+        'jour' => '2027-01-13',
+        'attendu' => 2,
+    ],
+    [
+        'email' => 'inconnu@exemple.mg',
+        'jour' => '2027-12-31',
+        'attendu' => 0,
+    ],
+];
+
+$reussisComptageR9 = 0;
+
+foreach ($testsComptageR9 as $index => $test) {
+    $resultat = Reservation::compterSejoursTermines(
+        $db,
+        $test['email'],
+        $test['jour']
+    );
+
+    $ok = $resultat === $test['attendu'];
+
+    echo "TEST " . ($index + 1) . " : {$test['email']} au {$test['jour']}\n";
+    echo "Attendu : {$test['attendu']} | Obtenu : {$resultat}\n";
+    echo "Statut  : " . ($ok ? "OK" : "ECHEC") . "\n\n";
+
+    if ($ok) {
+        $reussisComptageR9++;
+    }
+}
+
+echo "BILAN COMPTAGE R9 : {$reussisComptageR9} / "
+    . count($testsComptageR9) . " tests reussis\n";

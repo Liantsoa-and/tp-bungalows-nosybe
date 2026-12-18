@@ -73,5 +73,30 @@ final class Reservation
             $depart
         );
     }
+
+    /**
+ * Compte les séjours terminés d'un client à partir de son email.
+ */
+public static function compterSejoursTermines(
+    PDO $db,
+    string $email,
+    string $jour
+): int {
+    $sql = "
+        SELECT COUNT(*)
+        FROM reservation
+        WHERE LOWER(TRIM(email)) = LOWER(TRIM(:email))
+        AND statut = 'CONFIRMEE'
+        AND depart <= :jour
+    ";
+
+    $stmt = $db->prepare($sql);
+    $stmt->execute([
+        ':email' => $email,
+        ':jour' => $jour
+    ]);
+
+    return (int) $stmt->fetchColumn();
+}
 }
 
