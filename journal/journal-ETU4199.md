@@ -29,7 +29,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | `a8360d7` | Les classes `Reservation::estDisponible()` et `Fermeture::estFerme()` (R2) sont correctes (requête SQL paramétrée, bornes `<`/`>` cohérentes avec le chevauchement), mais jamais appelées : `POST /devis` ne contrôlait pas la disponibilité | `c7bd8e3` |
 | 2 | | | |
 | 3 | | | |
 

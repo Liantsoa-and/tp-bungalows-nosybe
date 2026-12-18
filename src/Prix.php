@@ -24,6 +24,11 @@ final class Prix
         }
         return $detail;
     }
+
+    public static function taxeSejour(int $adultes, int $nombreNuits): int
+    {
+        return 2000 * $adultes * min($nombreNuits, 7);
+    }
 }
 
 

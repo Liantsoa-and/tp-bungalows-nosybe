@@ -87,12 +87,26 @@ Flight::route('POST /devis', function (): void {
         $detail = Prix::detail($saisie['arrivee'], $saisie['depart'], (int) $bungalow['prix_base']);
     }
 
+    $nombreNuits = count($detail);
+    $sousTotal = array_sum(array_column($detail, 1));
+    $taxeSejour = Prix::taxeSejour($saisie['adultes'], $nombreNuits);
+    $total = $sousTotal + $taxeSejour;
+    $lignes = [];
+    if ($erreurs === []) {
+        $lignes = [
+            ['Nombre de nuits', $nombreNuits],
+            ['Sous-total', $sousTotal],
+            ['Taxe de séjour (à payer sur place)', $taxeSejour],
+            ['Total', $total],
+        ];
+    }
+
     page([
         'saisie' => $saisie,
         'jour' => $jour,
         'resultat' => [
             'erreurs' => $erreurs,
-            'lignes' => $detail === [] ? [] : [['Nombre de nuits', count($detail)]],
+            'lignes' => $lignes,
             'detail' => $detail,
             'reservable' => $erreurs === [],
         ],
