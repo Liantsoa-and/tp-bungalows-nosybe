@@ -18,9 +18,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 1 | 18/12/2026 12h30 | 1 | Validation des dates (R1) | `e5f831f` | Date invalide, arrivée passée, arrivée le jour même, départ égal à l'arrivée | `php -l` et cinq cas ciblés réussis |
-| 2 | 18/12/2026 13h40 | 1 | Contrôle de capacité (R3) + refus bungalow inexistant | `da12256` | Ylang 2/1 refus, Vanille 2/4 accepté, Vanille 2/5 refus, date invalide+capacité => seul refus date | Calcul entier `adultes + intdiv(enfants+1,2)` ; R1 non régressé (tests curl) |
-| 3 | 18/12/2026 14h15 | 1 | Durée max et minimum d'adultes (R4) | `0723bd1` | 0 adulte => refus, 31 nuits => refus, 29 nuits => accepté, R1/R3 non régressés | Nuits comptées via `Dates::nuits()` (pas de boucle PHP sur les réservations) |
-| 4 | 18/12/2026 18h20 | 2 | Calcul de la saison par nuit (R5) | `1ce1552` | 17 cas unitaires (basse/moyenne/haute), bornes du 14-15/12 et 05-06/01 (saison haute à cheval sur l'année) | Comparaison en chaîne `MM-DD` (`substr($nuit, 5, 5)`), pas d'objets `DateTime` ; convenu avec B que `Saison::coefficient()` sera appelée par son calcul de prix (R6/R8-R12) |
+| 2 | 18/12/2026 13h27 | 1 | Contrôle de capacité (R3) + refus bungalow inexistant | `da12256` | Ylang 2/1 refus, Vanille 2/4 accepté, Vanille 2/5 refus, date invalide+capacité => seul refus date | Calcul entier `adultes + intdiv(enfants+1,2)` ; R1 non régressé (tests curl) |
+| 3 | 18/12/2026 13h27 | 1 | Durée max et minimum d'adultes (R4) | `0723bd1` | 0 adulte => refus, 31 nuits => refus, 29 nuits => accepté, R1/R3 non régressés | Nuits comptées via `Dates::nuits()` (pas de boucle PHP sur les réservations) |
+| 4 | 18/12/2026 14h09 | 2 | Calcul de la saison par nuit (R5) | `1ce1552` | 17 cas unitaires (basse/moyenne/haute), bornes du 14-15/12 et 05-06/01 (saison haute à cheval sur l'année) | Comparaison en chaîne `MM-DD` (`substr($nuit, 5, 5)`), pas d'objets `DateTime` ; convenu avec B que `Saison::coefficient()` sera appelée par son calcul de prix (R6/R8-R12) |
+| 5 | 18/12/2026 14h30 | 2 | Tarification des nuits et séjour minimal (R6 et R7) | `00f5d77` | Prix d'exemple : 180 000 Ar (jeudi 4 février), 216 000 Ar (vendredi 5 février), 324 000 Ar (vendredi 16 juillet) ; séjour minimal : refus 24→27 décembre et 14→16 juillet, acceptation 20→23 décembre | Calcul du prix par nuit avec coefficients saison et week-end, arrondi à l'ariary ; R7 applique 5 nuits pour Noël/Nouvel An, 3 en haute saison, sinon 1 ; les refus R7 et d'indisponibilité peuvent se cumuler |
 
 ## Relectures croisées
 
