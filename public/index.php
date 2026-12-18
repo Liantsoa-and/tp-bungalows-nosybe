@@ -91,6 +91,9 @@ Flight::route('POST /devis', function (): void {
     $sousTotal = array_sum(array_column($detail, 1));
     $taxeSejour = Prix::taxeSejour($saisie['adultes'], $nombreNuits);
     $total = $sousTotal + $taxeSejour;
+
+    $net = $sousTotal;
+    $accompte = Prix::acompte($net, $saisie['arrivee'], $jour);
     $lignes = [];
     if ($erreurs === []) {
         $lignes = [
@@ -98,6 +101,7 @@ Flight::route('POST /devis', function (): void {
             ['Sous-total', $sousTotal],
             ['Taxe de séjour (à payer sur place)', $taxeSejour],
             ['Total', $total],
+            ['Acompte à verser en ligne', $accompte],
         ];
     }
 

@@ -30,6 +30,18 @@ final class Prix
     {
         return 2000 * $adultes * min($nombreNuits, 7);
     }
+
+    public static function acompte(int $net, string $arrivee, string $jour): int
+    {
+        if (Dates::ecartJours($jour, $arrivee) < 7) {
+            return $net;
+        }
+
+        // 30 % du net, arrondi au millier supérieur
+        $acompte = intdiv($net * 30 + 99_999, 100_000) * 1_000;
+
+        return min($acompte, $net);
+    }
 }
 
 
