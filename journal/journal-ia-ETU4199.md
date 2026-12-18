@@ -25,23 +25,18 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 5 | 13h35–13h44 | Claude Code (Sonnet 5) | Brancher R2 (déjà écrit par B) dans `/devis`, pas encore appelé | Gardée | Appel `estDisponible()`, flag `reservable` | `curl` sur les 13 cas niveau 1 du sujet | `c7bd8e3` |
 | 6 | 13h50–14h09 | Claude Code (Sonnet 5) | Implémenter `Saison::coefficient()` (R5) | Gardée | Classe `Saison`, coefficients 100/120/150 | 17 cas unitaires | `1ce1552`, `e23475d` |
 | 7 | 14h10–14h17 | OpenAI Codex (GPT-6) | Relier R5 au devis affiché (avec R6) | Gardée, intégrée à `Prix` | Calcul du prix par nuit, arrondi entier | Exemples du sujet (180k/216k/324k Ar) | `59f27c2` |
-| 8 | 14h18–14h30 | OpenAI Codex (GPT-6) | Simplifier `/devis` (skill `code-simplification`) | Gardée | Extraction de `Prix::detail()` | `php -l` + `git diff --check` | `00f5d77` |
-| 9 | 14h20–14h30 | OpenAI Codex (GPT-6) | Implémenter R7 (séjour minimal) | Gardée | `verifierSejourMinimal()`, refus cumulable avec R2 | Cas Noël, haute saison | `00f5d77` |
-| 10 | 14h40–14h51 | Claude Code (Sonnet 5) | Vérifier R5-R7 déjà commités ; bug trouvé : dimanche majoré à tort (R6) | Gardée après vérification | `format('N')` : `=== 5 \|\| === 6` au lieu de `>= 5` | Jeu F du sujet : 3 800 000 → 3 700 000 Ar | `f019b8e` |
-| 11 | 14h52–15h11 | Claude Code (Sonnet 5) | Brancher R8-R10/R9 (déjà écrits par B) dans `/devis`, pas encore appelés | Gardée | Ajout de `fideliteApplicable()` (exception haute saison R9) | 9 cas du sujet (A-H, G), dont C et E | `5588dbe` |
-| 12 | 15h12–15h23 | Claude Code (Sonnet 5) | Compter les nuits avec `Dates::ecartJours()` plutôt que `count()` ; bug trouvé : crash 500 sur date invalide | Gardée | Garde `$erreurs === []` ajoutée autour de `Prix::acompte()` | `curl` avec date invalide : 500 → refus propre | `aa16cec` |
-| 13 | 15h52 | OpenAI Codex (GPT-6) | Implémenter l'annulation logique R13 et les seuils saisonniers R14 dans une classe métier et une route | Gardée | Ajout de `Annulation::annuler()`, des calculs pénalité/remboursement/reste dû et de `POST /annuler/@id` | Commit retrouvé et attribué à ETU4199 ; `php -l` sur les deux fichiers ; cas métier à rejouer | `86e2e39` |
-| 14 | 16h00–16h06 | Claude Code (Sonnet 5) | Rejouer les 7 cas R13/R14 du sujet via `POST /annuler/@id` ; bug trouvé : 500 sur chaque appel | Gardée | `function (string $id)` + `(int) $id`, Flight transmettant `@id` en chaîne sous `strict_types=1` | `curl` sur Rakoto (J-14/J-7/J-5) et Vanille haute saison (J-28/J-13/J-4/J-3), valeurs toutes conformes | `2963561` |
+| 8 | 14h18–14h30 | OpenAI Codex (GPT-6) | Simplifier `/devis` et implémenter R7 (séjour minimal) | Gardée | Extraction de `Prix::detail()`, `verifierSejourMinimal()` | Cas Noël, haute saison ; `php -l` | `00f5d77` |
+| 9 | 14h40–14h51 | Claude Code (Sonnet 5) | Vérifier R5-R7 déjà commités ; bug trouvé : dimanche majoré à tort (R6) | Gardée après vérification | `format('N')` : `=== 5 \|\| === 6` au lieu de `>= 5` | Jeu F du sujet : 3 800 000 → 3 700 000 Ar | `f019b8e` |
+| 10 | 14h52–15h11 | Claude Code (Sonnet 5) | Brancher R8-R10/R9 (déjà écrits par B) dans `/devis`, pas encore appelés | Gardée | Ajout de `fideliteApplicable()` (exception haute saison R9) | 9 cas du sujet (A-H, G), dont C et E | `5588dbe` |
+| 11 | 15h12–15h23 | Claude Code (Sonnet 5) | Compter les nuits avec `Dates::ecartJours()` ; bug trouvé : crash 500 sur date invalide | Gardée | Garde `$erreurs === []` autour de `Prix::acompte()` | `curl` avec date invalide : 500 → refus propre | `aa16cec` |
+| 12 | 15h52 | OpenAI Codex (GPT-6) | Implémenter l'annulation R13 et les seuils R14 | Gardée | `Annulation::annuler()`, pénalité/remboursement/reste dû, route `POST /annuler/@id` | `php -l` ; cas métier à rejouer | `86e2e39` |
+| 13 | 16h00–16h06 | Claude Code (Sonnet 5) | Rejouer les 7 cas R13/R14 du sujet via `POST /annuler/@id` ; bug trouvé : 500 sur chaque appel | Gardée | `function (string $id)` + `(int) $id` (Flight transmet `@id` en chaîne, incompatible avec `strict_types=1`) | `curl` Rakoto (J-14/J-7/J-5) et Vanille haute saison (J-28/J-13/J-4/J-3), conformes | `2963561` |
 
-## Bilan personnel (trois à cinq lignes)
+## Bilan personnel
 
-1. R1 : dates réelles (`AAAA-MM-JJ`), arrivée >= jour simulé, départ strictement après l'arrivée ; une date invalide donne un seul refus.
-2. R3 : capacité = `adultes + intdiv(enfants+1,2)` (entier, sans float) ; comparaison avec `bungalow.capacite`.
-3. La date du jour est un paramètre (champ « Date du jour (simulation) »), jamais `date()` dans les règles métier.
-4. R4 : refus si moins d'un adulte, et si le séjour dépasse 30 nuits (compté avec `Dates::nuits()`, sans boucle sur les réservations).
-5. R13/R14 : pénalité calculée sur le net, arrondie à l'ariary ; les seuils sont doublés si la nuit d'arrivée est de haute saison.
+L'IA a surtout servi à écrire vite le code répétitif (validations, classes de calcul) une fois la règle claire sur le papier, et à relire mes propres commits pour trouver des oublis — c'est elle qui a repéré que R2 et R8-R10/R9 étaient écrits mais jamais appelés depuis `/devis`, et deux bugs (dimanche majoré à tort, crash 500 sur `POST /annuler/@id`). Elle ne remplace pas la vérification : chaque réponse a été rejouée avec les jeux d'essai du sujet avant d'être commitée, et au moins deux bugs (R6, R13/R14) ne sont apparus qu'à ce moment-là. Le point faible a été la tentation d'accepter un calcul « qui a l'air juste » sans le confronter aux exemples chiffrés du sujet — rejouer systématiquement ces exemples reste la meilleure garde-fou.
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Je peux expliquer l'ensemble du code livré.

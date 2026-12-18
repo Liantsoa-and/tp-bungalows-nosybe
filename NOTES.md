@@ -85,10 +85,14 @@ Les 7 cas ci-dessus (Ylang à 14/7/5 jours, Vanille haute saison à 28/13/4/3 jo
 
 ## Réponses aux questions
 
-1. Chevauchement de deux séjours `[arrivee, depart)` (nuit = date du soir, départ exclu) : `arrivee1 < depart2 AND arrivee2 < depart1`. Elle couvre les 4 cas (arrivée = départ d'un autre => non, car `14 < 14` est faux).
-2. Une arrivée le jour d'un départ est acceptée car le départ libère le bungalow ce jour-là (le départ n'est pas une nuit). Exemple réel : un client quitte sa chambre le 14 au matin, le suivant peut arriver le 14 au soir.
-3. **Non cumulable (R10, exemple C)** : les deux remises existent (fidélité 8 %, longue durée 10 %), on garde seulement la plus forte. **Non applicable (R9, exemple E)** : la fidélité est mise à 0 % d'office car une nuit est en haute saison, elle n'entre même pas en comparaison.
-4. Dans l'exemple F (14 nuits), R11 plafonne la taxe à 7 nuits : `2000 × 2 × min(14, 7) = 28 000 Ar`, pas `× 14`.
+1. Deux séjours se chevauchent dès qu'ils partagent au moins une nuit, ce qui donne une seule condition à deux comparaisons : `arrivee1 < depart2 ET arrivee2 < depart1`. Le départ n'étant pas une nuit, une arrivée pile le jour d'un départ ne déclenche pas la condition.
+2. Oui, et c'est voulu : le départ n'est pas une nuit occupée, donc le premier client libère le bungalow le matin et le suivant peut arriver le soir même — comme une chambre d'hôtel qu'on rend à midi pour la cliente suivante.
+3. Dans l'exemple C, le client a droit aux deux remises, mais on ne garde que la plus forte : c'est le **non-cumul** (R10). Dans l'exemple E, la remise de fidélité ne rentre même pas en compétition : elle est **non applicable** d'office parce qu'une nuit du séjour est en haute saison (R9). Même résultat (pas de remise fidélité), mais pas pour la même raison.
+4. Parce que la taxe de séjour plafonne à 7 nuits (R11), même sur un séjour plus long : `2 000 Ar × 2 adultes × 7 nuits = 28 000 Ar`, et pas × 14.
+5. Les deux arrivées sont annulées 13 jours avant. Pour le 14 juillet (saison moyenne), 13 jours tombe dans le palier 7–13 jours → 30 %. Pour le 15 juillet (haute saison), les seuils doublent (R14) : 13 jours tombe alors dans le palier 4–13 jours → 70 %. Un seul jour de décalage sur l'arrivée change tout le barème.
+6. Un `DELETE` ferait disparaître la réservation annulée comme si elle n'avait jamais existé, alors que la gérante a besoin d'en garder la trace : la **pénalité appliquée** (combien le client doit encore, ou combien lui rembourser) et le fait même qu'un client a réservé puis annulé (utile si elle veut suivre son comportement, ou en cas de litige).
+7. Sans verrou, A et B peuvent se croiser : A vérifie que le bungalow est libre, B fait la même vérification avant que A n'ait inséré sa réservation, puis les deux insèrent — double réservation. `BEGIN IMMEDIATE` empêche ça en prenant le verrou d'écriture dès le début : A verrouille, vérifie, insère et valide ; B reste bloqué pendant ce temps et ne peut vérifier qu'une fois A terminé, où il voit alors le bungalow occupé.
+8. **Bonus :** Non. Le déclencheur protège la base contre un `INSERT` mal formé ou écrit à la main, mais il n'empêche pas deux requêtes concurrentes de vérifier la disponibilité **en même temps**, avant qu'aucune n'ait inséré. `BEGIN IMMEDIATE` reste nécessaire pour que la vérification et l'insertion restent atomiques ensemble ; le déclencheur n'est qu'un filet de sécurité en plus.
 
 ## Bogue le plus instructif
 
