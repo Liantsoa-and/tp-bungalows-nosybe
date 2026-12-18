@@ -9,7 +9,8 @@
 |---|---|---|
 | 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
 | 2 | Saisons, week-end, séjour minimal, taxe de séjour, acompte (R5 à R7, R11, R12) | Remises (R8 à R10) |
-| 3 | | |
+| 3 | Annulation (R13, R14) | Réservation sûre (R9, R15) |
+
 
 ## Architecture choisie
 
