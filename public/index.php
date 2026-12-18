@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\ValidateurDemande;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -56,5 +57,27 @@ Flight::route('GET /', fn () => page());
 //   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
+Flight::route('POST /devis', function (): void {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+
+    $db = Base::ouvrir();
+    $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = ?');
+    $requete->execute([$saisie['id_bungalow']]);
+    $bungalow = $requete->fetch();
+    $erreurs = $bungalow === false
+        ? ['Numéro de bungalow inexistant.']
+        : ValidateurDemande::verifier($saisie, $jour, (int) $bungalow['capacite']);
+    page([
+        'saisie' => $saisie,
+        'jour' => $jour,
+        'resultat' => [
+            'erreurs' => $erreurs,
+            'lignes' => [],
+            'detail' => [],
+            'reservable' => false,
+        ],
+    ]);
+});
 
 Flight::start();

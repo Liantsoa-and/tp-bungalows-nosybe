@@ -17,10 +17,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 1 | 18/12/2026 12h30 | 1 | Validation des dates (R1) | `e5f831f` | Date invalide, arrivée passée, arrivée le jour même, départ égal à l'arrivée | `php -l` et cinq cas ciblés réussis |
+| 2 | 18/12/2026 13h40 | 1 | Contrôle de capacité (R3) + refus bungalow inexistant | `da12256` | Ylang 2/1 refus, Vanille 2/4 accepté, Vanille 2/5 refus, date invalide+capacité => seul refus date | Calcul entier `adultes + intdiv(enfants+1,2)` ; R1 non régressé (tests curl) |
+| 3 | 18/12/2026 14h15 | 1 | Durée max et minimum d'adultes (R4) | `0723bd1` | 0 adulte => refus, 31 nuits => refus, 29 nuits => accepté, R1/R3 non régressés | Nuits comptées via `Dates::nuits()` (pas de boucle PHP sur les réservations) |
 
 ## Relectures croisées
 

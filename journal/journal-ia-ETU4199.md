@@ -1,8 +1,8 @@
 # Journal d'usage de l'IA individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** FENOHERILIANTSOA Ny Aina Andréane
+**Numéro étudiant :** ETU4199
+**Binôme avec :** FANEVA Jedidia (ETU4042)
 
 ## Règle
 
@@ -18,16 +18,17 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | 11h25 | Opencode / Big Pickle | Creations du fichiers AGENTS.md | Gardée | aucune | relecture |  |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | 11h25 | Opencode / Big Pickle | Création du fichier AGENTS.md selon les conventions du TP | Gardée | Aucune | Relecture du fichier généré | `60eceb3` |
+| 2 | 12h03–12h19 | Copilot SDK en VS Code (modèle non précisé) | Implémenter R1 puis compléter les journaux et les notes | Gardée, avec ajustement des messages | Validation R1 et documentation concise | `php -l` et cinq cas ciblés réussis | `e5f831f` |
+| 3 | 13h30–13h45 | Opencode / Big Pickle | Vérifier/tester R3 (capacité) et compléter journaux/NOTES | Gardée (tests/vérification) | Complétion manuelle des entrées de journal/notes | Tests `curl` R3 (Ylang 2/1, Vanille 2/4, 2/5, bornes) + non-régression R1 | `da12256` |
+| 4 | 14h00–14h20 | Claude Code (Sonnet 5) | Implémenter R4 (au moins un adulte, séjour ≤ 30 nuits) et vérifier par `curl` | Gardée | Relecture du code, choix de `Dates::nuits()` plutôt qu'un recalcul manuel | `php -l`, serveur de dev lancé, tests `curl` (0 adulte refus, 31 nuits refus, 29 nuits accepté) + non-régression R1/R3 | `0723bd1` |
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. R1 : dates réelles (`AAAA-MM-JJ`), arrivée >= jour simulé, départ strictement après l'arrivée ; une date invalide donne un seul refus.
+2. R3 : capacité = `adultes + intdiv(enfants+1,2)` (entier, sans float) ; comparaison avec `bungalow.capacite`.
+3. La date du jour est un paramètre (champ « Date du jour (simulation) »), jamais `date()` dans les règles métier.
+4. R4 : refus si moins d'un adulte, et si le séjour dépasse 30 nuits (compté avec `Dates::nuits()`, sans boucle sur les réservations).
 
 ## Déclaration
 
