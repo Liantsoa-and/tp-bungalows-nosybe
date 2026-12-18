@@ -5,6 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Model\Reservation;
+use Bungalows\Prix;
 use Bungalows\ValidateurDemande;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -62,21 +64,59 @@ Flight::route('POST /devis', function (): void {
     $jour = jourDuFormulaire();
 
     $db = Base::ouvrir();
-    $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = ?');
+    $requete = $db->prepare('SELECT capacite, prix_base FROM bungalow WHERE id = ?');
     $requete->execute([$saisie['id_bungalow']]);
     $bungalow = $requete->fetch();
-    $erreurs = $bungalow === false
-        ? ['Numéro de bungalow inexistant.']
-        : ValidateurDemande::verifier($saisie, $jour, (int) $bungalow['capacite']);
+
+    if ($bungalow === false) {
+        $erreurs = ['Numéro de bungalow inexistant.'];
+    } else {
+        $erreurs = ValidateurDemande::verifier($saisie, $jour, (int) $bungalow['capacite']);
+    }
+
+    if ($erreurs === []) {
+        if (!Reservation::estDisponible($db, $saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
+            $erreurs[] = 'Bungalow occupé sur cette période.';
+        }
+
+        array_push($erreurs, ...ValidateurDemande::verifierSejourMinimal($saisie['arrivee'], $saisie['depart']));
+    }
+
+    $detail = [];
+    if ($erreurs === []) {
+        $detail = Prix::detail($saisie['arrivee'], $saisie['depart'], (int) $bungalow['prix_base']);
+    }
+
+    $nombreNuits = count($detail);
+    $sousTotal = array_sum(array_column($detail, 1));
+    $taxeSejour = Prix::taxeSejour($saisie['adultes'], $nombreNuits);
+    $total = $sousTotal + $taxeSejour;
+
+    $net = $sousTotal;
+    $accompte = Prix::acompte($net, $saisie['arrivee'], $jour);
+    $lignes = [];
+    if ($erreurs === []) {
+        $lignes = [
+            ['Nombre de nuits', $nombreNuits],
+            ['Sous-total', $sousTotal],
+            ['Taxe de séjour (à payer sur place)', $taxeSejour],
+            ['Total', $total],
+            ['Acompte à verser en ligne', $accompte],
+        ];
+    }
+
     page([
         'saisie' => $saisie,
         'jour' => $jour,
         'resultat' => [
             'erreurs' => $erreurs,
-            'lignes' => [],
-            'detail' => [],
-            'reservable' => false,
+            'lignes' => $lignes,
+            'detail' => $detail,
+            'reservable' => $erreurs === [],
         ],
+        'message' => $erreurs === []
+            ? ['type' => 'ok', 'texte' => 'Demande acceptable.']
+            : null,
     ]);
 });
 
