@@ -19,9 +19,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 12;34 | 1 | Creer la fonction estDisponible(R2)|`b9a4de7`|Ylang : réservation confirmée => indisponible ; période libre => disponible ; Vanille : période de fermeture => indisponible ; après fermeture => disponible| Les testes sont dans test.php |
-| 2 | | | | | | |
+| 2 | 18/12 14:21 | 1 | Implémentation de la remise longue durée (R8) | `d0e8b3d` | 6 nuits : 0 % ; 7 nuits : 10 % ; 13 nuits : 10 % ; 14 nuits : 15 % | 4/4 tests réussis dans `test.php` |
 | 3 | | | | | | |
-
 ## Relectures croisées
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
