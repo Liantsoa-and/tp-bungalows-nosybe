@@ -44,6 +44,7 @@
 | 13 | R9 | Client fidèle en haute saison (jeu E) | Fidélité **non applicable** (0 %, pas juste écartée) : aucune remise | `curl` POST `/devis` |
 | 14 | — | Date invalide + `Prix::acompte()` appelé hors garde | Provoquait une erreur 500 au lieu d'un refus propre | Corrigé en protégeant l'appel par `$erreurs === []` |
 | 15 | R14 | Arrivées le 14/07 et le 15/07, annulées 13 jours avant | 30 % en saison moyenne ; 70 % en haute saison, car seule la nuit d'arrivée détermine les seuils | Appel direct de `Annulation::annuler()` sur `Base::enMemoire()` |
+| 16 | — | `POST /annuler/@id` plantait en 500 à chaque appel | Flight transmet `@id` en chaîne ; `function (int $id)` sous `strict_types=1` levait un `TypeError` avant même d'exécuter `Annulation::annuler()` | Corrigé en `function (string $id)` + cast `(int) $id` ; rejoué via `curl` |
 
 ## Table de décision de l'annulation
 
@@ -70,9 +71,9 @@ Les cas haute saison et la comparaison 14/15 juillet ont été exécutés direct
 | Même réservation ; annulation 06/08/2027 | 4 jours, 70 % | 1 020 600 Ar | 0 Ar | 582 600 Ar |
 | Même réservation ; annulation 07/08/2027 | 3 jours, 100 % | 1 458 000 Ar | 0 Ar | 1 020 000 Ar |
 
-Le commit correspondant à l'implémentation est `86e2e39` (18/12/2026 à 15h52, auteur ETU4199) : il contient `src/Annulation.php` et la route `POST /annuler/@id`. La syntaxe PHP a été vérifiée. Les scénarios Ylang à 14, 7 et 5 jours restent à rejouer.
+Le commit correspondant à l'implémentation est `86e2e39` (18/12/2026 à 15h52, auteur ETU4199) : il contient `src/Annulation.php` et la route `POST /annuler/@id`.
 
-Vérifications R14 exécutées : arrivée haute saison le 10/08, annulations à 28, 13, 4 et 3 jours (pénalités 0, 1 020 600, 1 020 600 et 1 458 000 Ar) ; arrivées du 14/07 et du 15/07 annulées 13 jours avant (30 % et 70 %). `php -l` passe sur `src/Annulation.php` et `public/index.php`.
+Les 7 cas ci-dessus (Ylang à 14/7/5 jours, Vanille haute saison à 28/13/4/3 jours) ont tous été rejoués via `curl` contre `POST /annuler/@id` (`2963561`) : valeurs conformes au sujet. Cette vérification a révélé que la route plantait systématiquement en 500 (voir cas limite n° 16) ; corrigée avant la validation finale.
 
 ## Réponses aux questions
 
