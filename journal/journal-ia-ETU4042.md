@@ -24,8 +24,6 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 ## Bilan personnel (trois à cinq lignes)
 
-## Bilan personnel
-
 1. **Un cas où l'IA s'est trompée, et comment vous l'avez repéré :** L'IA avait proposé des résultats attendus incorrects pour le comptage des séjours terminés. Je l'ai repéré en comparant les résultats avec les réservations réellement présentes dans la base SQLite.
 
 2. **Une chose comprise grâce à elle :** J'ai compris comment compter les séjours terminés avec une requête SQL utilisant `COUNT(*)`, `LOWER()` et `TRIM()` pour identifier correctement un client par son email.
