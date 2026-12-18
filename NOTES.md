@@ -15,7 +15,9 @@
 
 - `src/Dates.php` : utilitaires dates (lecture/validation `AAAA-MM-JJ`, écart, nuits) — réutilisé.
 - `src/ValidateurDemande.php` : contrôles de la demande (R1 dates réelles/cohérentes, R3 capacité, R4 durée max 30 nuits et au moins un adulte) ; reçoit la date du jour en paramètre.
-- `public/index.php` : routes minces ; `POST /devis` lit la demande, charge le bungalow (capacité), appelle le validateur, puis rend la page.
+- `src/Saison.php` (R5) : `Saison::coefficient(string $nuit): int` retourne 100/120/150 selon la date de la nuit. Comparaison sur `mois-jour` (chaîne `MM-DD`, extraite par `substr`) pour gérer la plage haute saison qui enjambe le changement d'année (15 déc → 5 jan) sans manipuler d'objets date.
+- `src/Model/Reservation.php` / `src/Model/Fermeture.php` (R2) : disponibilité (chevauchement de réservations confirmées et des fermetures), branchés dans `POST /devis` après la validation R1/R3/R4.
+- `public/index.php` : routes minces ; `POST /devis` lit la demande, charge le bungalow (capacité), appelle le validateur, vérifie la disponibilité, puis rend la page.
 - `src/Base.php` : connexion SQLite (`ouvrir()` / `enMemoire()` pour tests).
 
 ## Cas limites repérés (au moins 5)
@@ -31,6 +33,8 @@
 | 7 | R4 | 0 adulte, 1 enfant | Refus « Il faut au moins un adulte » | `curl` POST `/devis` |
 | 8 | R4 | Séjour de 31 nuits (10 février → 13 mars 2027) | Refus « Séjour trop long : 31 nuits... » | `curl` POST `/devis` |
 | 9 | R4 | Séjour de 30 nuits pile | Accepté (30 nuits autorisées « au plus ») | `curl` POST `/devis` |
+| 10 | R5 | Nuit du 14/12 vs 15/12 (veille/jour du début de la haute saison de fin d'année) | 14/12 → basse (100), 15/12 → haute (150) | Script PHP de cas unitaires (`Saison::coefficient`) |
+| 11 | R5 | Nuit du 05/01 vs 06/01 (fin/lendemain de la haute saison à cheval sur l'année) | 05/01 → haute (150), 06/01 → basse (100) | Script PHP de cas unitaires |
 
 ## Table de décision de l'annulation
 
