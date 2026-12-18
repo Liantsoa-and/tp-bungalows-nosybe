@@ -4,6 +4,7 @@ declare(strict_types=1);
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
+use Bungalows\Annulation;
 use Bungalows\Base;
 use Bungalows\CalculateurDevis;
 use Bungalows\Dates;
@@ -151,6 +152,19 @@ Flight::route('POST /devis', function (): void {
         'message' => $erreurs === []
             ? ['type' => 'ok', 'texte' => 'Demande acceptable.']
             : null,
+    ]);
+});
+
+Flight::route('POST /annuler/@id', function (int $id): void {
+    $jour = jourDuFormulaire();
+    $resultat = Annulation::annuler(Base::ouvrir(), $id, $jour);
+
+    page([
+        'jour' => $jour,
+        'message' => [
+            'type' => $resultat['succes'] ? 'ok' : 'erreur',
+            'texte' => $resultat['texte'],
+        ],
     ]);
 });
 
