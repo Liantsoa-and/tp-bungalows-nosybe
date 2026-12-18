@@ -1,0 +1,29 @@
+<?php
+declare(strict_types=1);
+
+namespace Bungalows;
+
+final class Prix
+{
+    public static function nuit(int $base, string $nuit): int
+    {
+        $weekEnd = Dates::lire($nuit)->format('N') >= 5 ? 120 : 100;
+        return intdiv($base * Saison::coefficient($nuit) * $weekEnd
+            + 5000, 10000);
+    }
+
+    /** @return list<array{0: string, 1: int}> */
+    public static function detail(
+        string $arrivee,
+        string $depart,
+        int $base
+    ): array {
+        $detail = [];
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $detail[] = [$nuit, self::nuit($base, $nuit)];
+        }
+        return $detail;
+    }
+}
+
+

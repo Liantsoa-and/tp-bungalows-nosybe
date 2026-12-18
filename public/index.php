@@ -5,9 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Dates;
 use Bungalows\Model\Reservation;
-use Bungalows\Saison;
+use Bungalows\Prix;
 use Bungalows\ValidateurDemande;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -54,21 +53,6 @@ function jourDuFormulaire(): string
     return $jour !== '' ? $jour : date('Y-m-d');
 }
 
-/** @return list<array{0: string, 1: int}> */
-function detailDesNuits(string $arrivee, string $depart, int $prixBase): array
-{
-    $detail = [];
-
-    foreach (Dates::nuits($arrivee, $depart) as $nuit) {
-        $jourSemaine = (int) Dates::lire($nuit)->format('N');
-        $coefficientWeekEnd = $jourSemaine >= 5 ? 120 : 100;
-        $prix = intdiv($prixBase * Saison::coefficient($nuit) * $coefficientWeekEnd + 5000, 10000);
-        $detail[] = [$nuit, $prix];
-    }
-
-    return $detail;
-}
-
 Flight::route('GET /', fn () => page());
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
@@ -90,13 +74,17 @@ Flight::route('POST /devis', function (): void {
         $erreurs = ValidateurDemande::verifier($saisie, $jour, (int) $bungalow['capacite']);
     }
 
-    if ($erreurs === [] && !Reservation::estDisponible($db, $saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
-        $erreurs[] = 'Bungalow occupé sur cette période.';
+    if ($erreurs === []) {
+        if (!Reservation::estDisponible($db, $saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
+            $erreurs[] = 'Bungalow occupé sur cette période.';
+        }
+
+        array_push($erreurs, ...ValidateurDemande::verifierSejourMinimal($saisie['arrivee'], $saisie['depart']));
     }
 
     $detail = [];
     if ($erreurs === []) {
-        $detail = detailDesNuits($saisie['arrivee'], $saisie['depart'], (int) $bungalow['prix_base']);
+        $detail = Prix::detail($saisie['arrivee'], $saisie['depart'], (int) $bungalow['prix_base']);
     }
 
     page([
