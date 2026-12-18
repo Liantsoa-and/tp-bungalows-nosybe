@@ -7,7 +7,8 @@ final class Prix
 {
     public static function nuit(int $base, string $nuit): int
     {
-        $weekEnd = Dates::lire($nuit)->format('N') >= 5 ? 120 : 100;
+        $jourSemaine = Dates::lire($nuit)->format('N');
+        $weekEnd = $jourSemaine === '5' || $jourSemaine === '6' ? 120 : 100;
         return intdiv($base * Saison::coefficient($nuit) * $weekEnd
             + 5000, 10000);
     }
