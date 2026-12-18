@@ -27,6 +27,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 8 | 18/12/2026 14h56 | 2 | Acompte (R12) | `a183fae` | 9 cas du tableau du sujet (A-H, G) conformes | Net entier si arrivée < 7 j, sinon 30 % arrondi au millier supérieur |
 | 9 | 18/12/2026 15h11 | 2 | Remises R8-R10 + fidélité R9 branchées dans `/devis` | `5588dbe` | 9 cas du sujet conformes, dont C et E | Fidélité à 0 % si nuit haute saison ; remise la plus forte retenue |
 | 10 | 18/12/2026 15h23 | 2 | Nuits comptées par `Dates::ecartJours()` ; acompte protégé par la validation | `aa16cec` | Date invalide : refus propre au lieu d'une erreur 500 | `Prix::acompte()` était appelé sans garder les erreurs — corrigé |
+| 11 | 18/12/2026 15h52 | 3 | Annulation logique et calcul de pénalité (R13, avec seuils R14) | `86e2e39` | Valeurs de référence du sujet, essais à rejouer dans l'application | Mise à jour du statut, pénalité sur le net, remboursement et reste dû ; syntaxe PHP vérifiée |
 
 ## Relectures croisées
 

@@ -20,6 +20,8 @@
 - `src/Prix.php` (R6/R11/R12) : `nuit()` applique saison + majoration vendredi/samedi, arrondi entier ; `detail()` boucle sur les nuits ; `taxeSejour()` = `2000 × adultes × min(nuits, 7)` ; `acompte(net, arrivee, jour)` prend le **net en paramètre** (testable indépendamment de R8-R10) : net entier si arrivée < 7 j, sinon 30 % arrondi au millier supérieur.
 - `src/CalculateurDevis.php` (R8-R10) : `pourcentageLongueDuree()` (0/10/15 %), `pourcentageFidelite()` (0/5/8 %), `fideliteApplicable(nuits)` (R9 : remise à 0 si une nuit est en haute saison), `choisirRemise()` (pas de cumul, la plus forte gagne, longue durée prioritaire à égalité), `calculerMontantRemise()`.
 - `src/Model/Reservation.php` / `Fermeture.php` (R2/R9) : disponibilité (chevauchement) et `compterSejoursTermines(email, jour)` (réservations `CONFIRMEE` terminées, courriel comparé en minuscules).
+- `src/Annulation.php` (R13/R14) : refuse une réservation inconnue, déjà annulée, une date invalide ou une annulation au départ/après ; calcule la pénalité sur le net (arrondi à l'ariary le plus proche), le remboursement et le reste dû ; la haute saison est déterminée uniquement par la nuit d'arrivée.
+- `POST /annuler/@id` dans `public/index.php` transmet la date simulée à `Annulation::annuler()`. Une annulation acceptée met à jour la ligne (`statut = ANNULEE`, pénalité, remboursement, date) ; l'historique est conservé et les requêtes de disponibilité ignorent les lignes annulées.
 - `public/index.php` : `POST /devis` enchaîne R1/R3/R4 → R2/R7 → `detail()` → remise (R8-R10) → `net = sous_total - remise` → taxe (R11) → `total` → `acompte` sur le net (R12), puis transmet tout à la vue.
 - `src/Base.php` : connexion SQLite (`ouvrir()` / `enMemoire()` pour tests).
 
@@ -52,6 +54,22 @@
 | 0 ou 1 (0 à 3), ou arrivée dépassée | 100 % | 100 % |
 
 *La haute saison d'annulation dépend de la nuit d'arrivée uniquement (R14). Pénalité sur le net, arrondie à l'ariary le plus proche.*
+
+### Cas de référence R13/R14 du sujet
+
+Ces valeurs sont les résultats attendus indiqués dans le sujet ; elles restent à rejouer dans l'application.
+
+| Réservation et date d'annulation | Seuil appliqué | Pénalité attendue | Remboursement attendu | Reste dû attendu |
+|---|---:|---:|---:|---:|
+| Ylang, arrivée 10/01/2027, net 456 000, versé 137 000 ; annulation 27/12/2026 | 14 jours, 0 % | 0 Ar | 137 000 Ar | 0 Ar |
+| Même réservation ; annulation 03/01/2027 | 7 jours, 30 % | 136 800 Ar | 200 Ar | 0 Ar |
+| Même réservation ; annulation 05/01/2027 | 5 jours, 70 % | 319 200 Ar | 0 Ar | 182 200 Ar |
+| Vanille, arrivée haute saison 10/08/2027, net 1 458 000, versé 438 000 ; annulation 13/07/2027 | 28 jours, 0 % | 0 Ar | 438 000 Ar | 0 Ar |
+| Même réservation ; annulation 28/07/2027 | 13 jours, 70 % (seuils doublés) | 1 020 600 Ar | 0 Ar | 582 600 Ar |
+| Même réservation ; annulation 06/08/2027 | 4 jours, 70 % | 1 020 600 Ar | 0 Ar | 582 600 Ar |
+| Même réservation ; annulation 07/08/2027 | 3 jours, 100 % | 1 458 000 Ar | 0 Ar | 1 020 000 Ar |
+
+Le commit correspondant à l'implémentation est `86e2e39` (18/12/2026 à 15h52, auteur ETU4199) : il contient `src/Annulation.php` et la route `POST /annuler/@id`. La syntaxe PHP a été vérifiée ; les valeurs ci-dessus n'ont pas encore été rejouées dans l'application.
 
 ## Réponses aux questions
 
