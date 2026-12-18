@@ -30,6 +30,8 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 10 | 14h40–14h51 | Claude Code (Sonnet 5) | Vérifier R5-R7 déjà commités ; bug trouvé : dimanche majoré à tort (R6) | Gardée après vérification | `format('N')` : `=== 5 \|\| === 6` au lieu de `>= 5` | Jeu F du sujet : 3 800 000 → 3 700 000 Ar | `f019b8e` |
 | 11 | 14h52–15h11 | Claude Code (Sonnet 5) | Brancher R8-R10/R9 (déjà écrits par B) dans `/devis`, pas encore appelés | Gardée | Ajout de `fideliteApplicable()` (exception haute saison R9) | 9 cas du sujet (A-H, G), dont C et E | `5588dbe` |
 | 12 | 15h12–15h23 | Claude Code (Sonnet 5) | Compter les nuits avec `Dates::ecartJours()` plutôt que `count()` ; bug trouvé : crash 500 sur date invalide | Gardée | Garde `$erreurs === []` ajoutée autour de `Prix::acompte()` | `curl` avec date invalide : 500 → refus propre | `aa16cec` |
+| 13 | 15h52 | OpenAI Codex (GPT-6) | Implémenter l'annulation logique R13 et les seuils saisonniers R14 dans une classe métier et une route | Gardée | Ajout de `Annulation::annuler()`, des calculs pénalité/remboursement/reste dû et de `POST /annuler/@id` | Commit retrouvé et attribué à ETU4199 ; `php -l` sur les deux fichiers ; cas métier à rejouer | `86e2e39` |
+| 14 | 16h00–16h06 | Claude Code (Sonnet 5) | Rejouer les 7 cas R13/R14 du sujet via `POST /annuler/@id` ; bug trouvé : 500 sur chaque appel | Gardée | `function (string $id)` + `(int) $id`, Flight transmettant `@id` en chaîne sous `strict_types=1` | `curl` sur Rakoto (J-14/J-7/J-5) et Vanille haute saison (J-28/J-13/J-4/J-3), valeurs toutes conformes | `2963561` |
 
 ## Bilan personnel (trois à cinq lignes)
 
@@ -37,6 +39,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 2. R3 : capacité = `adultes + intdiv(enfants+1,2)` (entier, sans float) ; comparaison avec `bungalow.capacite`.
 3. La date du jour est un paramètre (champ « Date du jour (simulation) »), jamais `date()` dans les règles métier.
 4. R4 : refus si moins d'un adulte, et si le séjour dépasse 30 nuits (compté avec `Dates::nuits()`, sans boucle sur les réservations).
+5. R13/R14 : pénalité calculée sur le net, arrondie à l'ariary ; les seuils sont doublés si la nuit d'arrivée est de haute saison.
 
 ## Déclaration
 
