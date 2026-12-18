@@ -44,6 +44,16 @@ final class ValidateurDemande
         if ($places > $capacite) {
             $erreursDates[] = "Capacité dépassée : {$places} place(s) demandée(s) pour une capacité de {$capacite}.";
         }
+
+        if ($adultes < 1) {
+            $erreursDates[] = 'Il faut au moins un adulte.';
+        }
+
+        $nuits = count(Dates::nuits((string) $demande['arrivee'], (string) $demande['depart']));
+        if ($nuits > 30) {
+            $erreursDates[] = "Séjour trop long : {$nuits} nuits demandées, 30 au plus.";
+        }
+
         return $erreursDates;
     }
 }
