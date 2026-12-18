@@ -10,7 +10,6 @@ use Bungalows\Dates;
 use Bungalows\Model\Reservation;
 use Bungalows\Prix;
 use Bungalows\ValidateurDemande;
-
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
 /**
@@ -152,6 +151,55 @@ Flight::route('POST /devis', function (): void {
             ? ['type' => 'ok', 'texte' => 'Demande acceptable.']
             : null,
     ]);
+});
+Flight::route('POST /reserver', function (): void {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+
+    $db = Base::ouvrir();
+
+    try {
+        $resultat = Reservation::enregistrerSecurise(
+            $db,
+            $saisie,
+            $jour
+        );
+
+        if ($resultat['erreurs'] !== []) {
+            page([
+                'saisie' => $saisie,
+                'jour' => $jour,
+                'resultat' => [
+                    'erreurs' => $resultat['erreurs'],
+                    'lignes' => [],
+                    'detail' => [],
+                    'reservable' => false,
+                ],
+            ]);
+            return;
+        }
+
+        page([
+            'saisie' => [],
+            'jour' => $jour,
+            'message' => [
+                'type' => 'ok',
+                'texte' => 'Réservation enregistrée avec succès. Numéro : '
+                    . $resultat['id'],
+            ],
+        ]);
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+
+        page([
+            'saisie' => $saisie,
+            'jour' => $jour,
+            'message' => [
+                'type' => 'erreur',
+                'texte' => 'Impossible d’enregistrer la réservation. Veuillez réessayer.',
+            ],
+        ]);
+    }
 });
 
 Flight::start();
