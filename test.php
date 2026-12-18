@@ -5,6 +5,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Model\Reservation;
+use Bungalows\CalculateurDevis;
 
 $db = Base::ouvrir();
 
@@ -78,3 +79,33 @@ foreach ($tests as $i => $test) {
 echo "\n============================================\n";
 echo "BILAN : $reussis / " . count($tests) . " tests reussis\n";
 echo "============================================\n\n";
+
+
+echo "\n============================================\n";
+echo "          TEST REMISE LONGUE DUREE R8\n";
+echo "============================================\n";
+
+$testsR8 = [
+    ['nuits' => 6,  'attendu' => 0],
+    ['nuits' => 7,  'attendu' => 10],
+    ['nuits' => 13, 'attendu' => 10],
+    ['nuits' => 14, 'attendu' => 15],
+];
+
+$reussisR8 = 0;
+
+foreach ($testsR8 as $index => $test) {
+    $resultat = CalculateurDevis::pourcentageLongueDuree($test['nuits']);
+
+    $ok = $resultat === $test['attendu'];
+
+    echo "TEST " . ($index + 1) . " : {$test['nuits']} nuits\n";
+    echo "Attendu : {$test['attendu']} % | Obtenu : {$resultat} %\n";
+    echo "Statut  : " . ($ok ? "OK" : "ECHEC") . "\n\n";
+
+    if ($ok) {
+        $reussisR8++;
+    }
+}
+
+echo "BILAN R8 : {$reussisR8} / " . count($testsR8) . " tests reussis\n";
