@@ -35,7 +35,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
 | 1 | `a8360d7` | Les classes `Reservation::estDisponible()` et `Fermeture::estFerme()` (R2) sont correctes (requête SQL paramétrée, bornes `<`/`>` cohérentes avec le chevauchement), mais jamais appelées : `POST /devis` ne contrôlait pas la disponibilité | `c7bd8e3` |
-| 2 | | | |
+| 2 | `46b7ff0` | Les classes `CalculateurDevis` (R8-R10) et `Reservation::compterSejoursTermines()` (R9) sont correctes isolément, mais comme le R2 de B au niveau 1 : jamais appelées dans `POST /devis` (`net` restait égal au sous-total) ; l'exception « pas de fidélité en haute saison » (R9) manquait aussi | `5588dbe` |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
@@ -43,5 +43,5 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
 | 1 | `niveau-1` | `3b1c547` |
-| 2 | `niveau-2` | |
+| 2 | `niveau-2` | `1a72a61`|
 | 3 | `niveau-3` | |
