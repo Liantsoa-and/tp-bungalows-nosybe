@@ -23,7 +23,7 @@
 - `src/Annulation.php` (R13/R14) : refuse une réservation inconnue, déjà annulée, une date invalide ou une annulation au départ/après ; calcule la pénalité sur le net (arrondi à l'ariary le plus proche), le remboursement et le reste dû ; la haute saison est déterminée uniquement par la nuit d'arrivée.
 - `POST /annuler/@id` dans `public/index.php` transmet la date simulée à `Annulation::annuler()`. Une annulation acceptée met à jour la ligne (`statut = ANNULEE`, pénalité, remboursement, date) ; l'historique est conservé et les requêtes de disponibilité ignorent les lignes annulées.
 - `public/index.php` : `POST /devis` enchaîne R1/R3/R4 → R2/R7 → `detail()` → remise (R8-R10) → `net = sous_total - remise` → taxe (R11) → `total` → `acompte` sur le net (R12), puis transmet tout à la vue.
-- `src/Base.php` : connexion SQLite (`ouvrir()` / `enMemoire()` pour tests).
+- `src/Base.php` : connexion SQLite (`ouvrir()` / `enMemoire()` pour tests) ; charge aussi `bonus-declencheur.sql` après le schéma, y compris pour une base déjà créée.
 
 ## Cas limites repérés (au moins 5)
 
@@ -45,6 +45,14 @@
 | 14 | — | Date invalide + `Prix::acompte()` appelé hors garde | Provoquait une erreur 500 au lieu d'un refus propre | Corrigé en protégeant l'appel par `$erreurs === []` |
 | 15 | R14 | Arrivées le 14/07 et le 15/07, annulées 13 jours avant | 30 % en saison moyenne ; 70 % en haute saison, car seule la nuit d'arrivée détermine les seuils | Appel direct de `Annulation::annuler()` sur `Base::enMemoire()` |
 | 16 | — | `POST /annuler/@id` plantait en 500 à chaque appel | Flight transmet `@id` en chaîne ; `function (int $id)` sous `strict_types=1` levait un `TypeError` avant même d'exécuter `Annulation::annuler()` | Corrigé en `function (string $id)` + cast `(int) $id` ; rejoué via `curl` |
+| 17 | Bonus B | Deux INSERT confirmés sur le même bungalow, séjours 10–12 avril et 11–13 avril 2027 | Le second INSERT est refusé par SQLite avec `CHEVAUCHEMENT` | `sqlite3 :memory:`, chargement du schéma et du déclencheur, INSERT SQL direct |
+| 18 | Bonus B | Séjours confirmés 10–12 avril et 12–14 avril 2027 sur le même bungalow | Le second INSERT est accepté : le départ est exclu des nuits occupées | Même essai SQLite en mémoire ; le résultat final contient les deux lignes |
+
+## Preuve du Bonus B : déclencheur SQLite
+
+Test exécuté dans une base temporaire en mémoire avec `sqlite3 :memory:`, après chargement de `schema.sql` et `bonus-declencheur.sql`. Le premier INSERT confirmé (10–12 avril 2027) est accepté. Le second (11–13 avril) échoue avec `CHEVAUCHEMENT`. Après cet échec, l'INSERT du 12 au 14 avril est accepté : les deux séjours se suivent sans partager de nuit.
+
+Le déclencheur ne rend pas `BEGIN IMMEDIATE` inutile. Le déclencheur est une dernière protection d'intégrité au moment de l'insertion, y compris pour du SQL exécuté hors de l'application. `BEGIN IMMEDIATE` verrouille la transaction avant le contrôle de disponibilité et empêche deux demandes concurrentes de réussir leur vérification avant d'insérer.
 
 ## Table de décision de l'annulation
 

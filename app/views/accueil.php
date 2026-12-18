@@ -78,6 +78,13 @@ $s = $saisie;
     </label>
     <label>&nbsp;<button type="submit">Chercher une date libre</button></label>
   </form>
+  <?php if ($rechercheResultat): ?>
+    <?php if ($rechercheResultat['date'] !== null): ?>
+      <p class="ok">Prochaine arrivée libre pour <?= $e($rechercheResultat['nombre_nuits']) ?> nuit(s) : <?= $e($rechercheResultat['date']) ?>.</p>
+    <?php else: ?>
+      <p class="erreur">Aucune date libre trouvée dans l'année à venir.</p>
+    <?php endif; ?>
+  <?php endif; ?>
 </section>
 
 <?php if ($resultat): ?>

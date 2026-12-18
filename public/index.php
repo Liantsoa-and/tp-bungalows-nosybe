@@ -10,6 +10,7 @@ use Bungalows\CalculateurDevis;
 use Bungalows\Dates;
 use Bungalows\Model\Reservation;
 use Bungalows\Prix;
+use Bungalows\RechercheDisponibilite;
 use Bungalows\ValidateurDemande;
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -29,6 +30,7 @@ function page(array $extra = []): void
         'jour' => jourDuFormulaire(),
         'saisie' => [],
         'rechercheLibre' => [],
+        'rechercheResultat' => null,
         'resultat' => null,
         'message' => null,
     ]);
@@ -213,6 +215,31 @@ Flight::route('POST /annuler/@id', function (string $id): void {
         'message' => [
             'type' => $resultat['succes'] ? 'ok' : 'erreur',
             'texte' => $resultat['texte'],
+        ],
+    ]);
+});
+
+Flight::route('POST /prochaine-arrivee-libre', function (): void {
+    $d = Flight::request()->data;
+    $rechercheLibre = [
+        'id_bungalow' => (int) $d->id_bungalow,
+        'nombre_nuits' => (int) $d->nombre_nuits,
+        'date_debut' => (string) $d->date_debut,
+    ];
+
+    $date = RechercheDisponibilite::prochaineArriveeLibre(
+        Base::ouvrir(),
+        $rechercheLibre['id_bungalow'],
+        $rechercheLibre['nombre_nuits'],
+        $rechercheLibre['date_debut']
+    );
+
+    page([
+        'rechercheLibre' => $rechercheLibre,
+        'rechercheResultat' => [
+            'id_bungalow' => $rechercheLibre['id_bungalow'],
+            'nombre_nuits' => $rechercheLibre['nombre_nuits'],
+            'date' => $date,
         ],
     ]);
 });
