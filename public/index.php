@@ -155,9 +155,9 @@ Flight::route('POST /devis', function (): void {
     ]);
 });
 
-Flight::route('POST /annuler/@id', function (int $id): void {
+Flight::route('POST /annuler/@id', function (string $id): void {
     $jour = jourDuFormulaire();
-    $resultat = Annulation::annuler(Base::ouvrir(), $id, $jour);
+    $resultat = Annulation::annuler(Base::ouvrir(), (int) $id, $jour);
 
     page([
         'jour' => $jour,
